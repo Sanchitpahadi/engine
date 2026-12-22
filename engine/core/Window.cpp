@@ -1,5 +1,5 @@
 #include <Glad/glad.h>
-#include "Window.hpp"
+#include "Window.h"
 #include <iostream>
 
 Window::Window(int width, int height, const std::string& title)

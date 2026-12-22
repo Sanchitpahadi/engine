@@ -1,5 +1,5 @@
-
 #pragma once
+
 #include <string>
 
 enum class EntityType
@@ -7,7 +7,9 @@ enum class EntityType
     Empty,
     Cube,
     Sphere,
-    Light
+    PointLight,
+    DirectionalLight,
+    SpotLight
 };
 
 struct CreateEntityRequest

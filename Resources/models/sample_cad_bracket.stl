@@ -1,0 +1,156 @@
+solid sample_cad_bracket
+  facet normal 0 0 -1
+    outer loop
+      vertex 10 20 0
+      vertex 110 20 0
+      vertex 110 80 0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 10 20 0
+      vertex 110 80 0
+      vertex 10 80 0
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 10 20 0
+      vertex 10 20 80
+      vertex 110 20 80
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 10 20 0
+      vertex 110 20 80
+      vertex 110 20 0
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 10 80 0
+      vertex 110 80 0
+      vertex 110 80 18
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 10 80 0
+      vertex 110 80 18
+      vertex 10 80 18
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 10 80 18
+      vertex 28 80 18
+      vertex 28 38 18
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 10 80 18
+      vertex 28 38 18
+      vertex 10 38 18
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 28 80 18
+      vertex 110 80 18
+      vertex 110 38 18
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 28 80 18
+      vertex 110 38 18
+      vertex 28 38 18
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 10 38 18
+      vertex 110 38 18
+      vertex 110 38 80
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 10 38 18
+      vertex 110 38 80
+      vertex 10 38 80
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 10 20 80
+      vertex 110 20 80
+      vertex 110 38 80
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 10 20 80
+      vertex 110 38 80
+      vertex 10 38 80
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 10 20 0
+      vertex 10 80 0
+      vertex 10 80 18
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 10 20 0
+      vertex 10 80 18
+      vertex 10 38 18
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 10 20 0
+      vertex 10 38 18
+      vertex 10 38 80
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 10 20 0
+      vertex 10 38 80
+      vertex 10 20 80
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 110 20 0
+      vertex 110 38 18
+      vertex 110 80 18
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 110 20 0
+      vertex 110 80 18
+      vertex 110 80 0
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 110 20 0
+      vertex 110 20 80
+      vertex 110 38 80
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 110 20 0
+      vertex 110 38 80
+      vertex 110 38 18
+    endloop
+  endfacet
+endsolid sample_cad_bracket

@@ -37,14 +37,33 @@ This project focuses on:
 
 ## Architecture Overview
 
-The engine is organized into modular systems:
+The engine separates all engine modules (`engine/`) from external dependencies (`third_party/`):
 
-* **Scene**: Manages entities and components
-* **Transform Component**: Stores spatial data .
-* **Renderer**: Handles mesh and shader pipeline .
-* **Physics System**: Updates physics and simulation .
-* **Camera**: Controls view and projection
-* **UI Layer (ImGui)**: Provides debugging tools
+```text
+engine/
+├── main.cpp              # Entry point
+├── Core/                 # Engine loop, Window, Camera, Timer, InputSystem
+├── ECS/                  # Entity, EntityType, EntityFactory
+│   └── Components/       # Transform, MeshRenderer, Light, Orbit, RigidBody, BoxCollider
+├── Scene/                # Scene container and JSON SceneSerializer
+├── Assets/               # AssetManager and DefaultManager
+├── Physics/              # AABB, CollisionSystem, PhysicsSystem, OrbitSystem
+├── Renderer/             # Renderer, RenderSystem, Shader, Material, Mesh, Texture,
+│   │                     # ObjLoader, Sphere, Vertices, TextRenderer, GridRenderer,
+│   │                     # LightGizmoRenderer
+│   └── OpenGL/           # VertexArray, VertexBuffer, VertexBufferLayout
+└── Editor/               # Editor, GameState, FileBrowser, Picking
+    └── Panels/           # Dockspace, Toolbar, Hierarchy, Inspector, Asset,
+                          # Stats, Bodies, Orbits
+
+third_party/
+├── dev/                  # GLFW, GLM, GLAD headers, json.hpp, lib-vc2026
+├── glad/                 # glad.c
+├── imgui/                # Dear ImGui + GLFW/OpenGL3 backends
+├── imguizmo/             # ImGuizmo (3D Move/Rotate/Scale gizmo)
+├── cgltf/                # cgltf.h (glTF / GLB loader for Blender)
+└── stb/                  # stb_image.h/.cpp, stb_truetype.h
+```
 
 ---
 

@@ -4,8 +4,7 @@
 #include <algorithm>
 #include <string>
 #include <unordered_map>
-#include "Entity.hpp"
-#include "SceneObject.h"
+#include "Entity.h"
 #include "MeshRendererComponent.h"
 #include "OrbitComponent.h"
 #include "RigidBodyComponent.h"
@@ -15,13 +14,13 @@
 class Scene
 {
 public:
-    std::unordered_map<Entity, TransformComponent>     transforms;
-    std::unordered_map<Entity, MeshRendererComponent>  meshRenderers;
-    std::unordered_map<Entity, RigidBodyComponent>     physics;     
-    std::unordered_map<Entity, BoxColliderComponent>   colliders;  
-    std::unordered_map<Entity, OrbitComponent>         orbits;
-    std::unordered_map<Entity, std::string>            names;
-    std::unordered_map<Entity, LightComponent>         Light;
+    std::unordered_map<Entity, TransformComponent>    transforms;
+    std::unordered_map<Entity, MeshRendererComponent> meshRenderers;
+    std::unordered_map<Entity, RigidBodyComponent>    physics;
+    std::unordered_map<Entity, BoxColliderComponent>  colliders;
+    std::unordered_map<Entity, OrbitComponent>        orbits;
+    std::unordered_map<Entity, LightComponent>        lights;
+    std::unordered_map<Entity, std::string>           names;
 
     Entity CreateEntity(const std::string& name = "Entity")
     {
@@ -38,8 +37,24 @@ public:
         names.erase(e);
         transforms.erase(e);
         meshRenderers.erase(e);
+        physics.erase(e);
         colliders.erase(e);
         orbits.erase(e);
+        lights.erase(e);
+    }
+
+    void Clear()
+    {
+        entities.clear();
+        names.clear();
+        transforms.clear();
+        meshRenderers.clear();
+        physics.clear();
+        colliders.clear();
+        orbits.clear();
+        lights.clear();
+        nextEntity = 0;
+        ground = 0;
     }
 
     Entity nextEntity = 0;

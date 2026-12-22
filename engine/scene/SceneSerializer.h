@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-#include "scene.h" 
+#include "Scene.h" 
 
 // Full scene save/load: entities, names, transforms, mesh renderer (mesh path
 // + color), colliders, rigid bodies, orbits. Meshes are re-resolved through

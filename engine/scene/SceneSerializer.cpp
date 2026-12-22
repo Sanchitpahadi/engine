@@ -1,11 +1,13 @@
 #include "SceneSerializer.h"
 #include "AssetManager.h"
-#include "material.h"
-#include "shader.h"
+#include "DefaultManager.h"
+#include "Material.h"
+#include "Shader.h"
 
 #include "json.hpp"
 
 #include <fstream>
+#include <filesystem>
 #include <iostream>
 
 using json = nlohmann::json;
@@ -37,7 +39,12 @@ bool SceneSerializer::Save(Scene& scene, const std::string& path)
 
         if (scene.meshRenderers.count(e)) {
             auto& mr = scene.meshRenderers[e];
-            std::string meshPath = mr.mesh ? AssetManager::Get().GetMeshPath(mr.mesh) : "";
+            std::string meshPath;
+            if (mr.mesh) {
+                if (mr.mesh == DefaultManager::GetCubeMesh())        meshPath = "__cube__";
+                else if (mr.mesh == DefaultManager::GetSphereMesh()) meshPath = "__sphere__";
+                else meshPath = AssetManager::Get().GetMeshPath(mr.mesh);
+            }
             je["meshRenderer"] = {
                 { "meshPath", meshPath },
                 { "color", mr.material ? Vec3ToJson(mr.material->color) : Vec3ToJson(glm::vec3(1.0f)) }
@@ -73,10 +80,30 @@ bool SceneSerializer::Save(Scene& scene, const std::string& path)
             };
         }
 
+        if (scene.lights.count(e)) {
+            auto& l = scene.lights[e];
+            je["light"] = {
+                { "type",        static_cast<int>(l.type) },
+                { "color",       Vec3ToJson(l.color) },
+                { "intensity",   l.intensity },
+                { "range",       l.range },
+                { "innerCutoff", l.innerCutoff },
+                { "outerCutoff", l.outerCutoff },
+                { "enabled",     l.enabled },
+                { "showGizmo",   l.showGizmo }
+            };
+        }
+
         entitiesJson.push_back(je);
     }
 
     root["entities"] = entitiesJson;
+
+    std::filesystem::path filePath(path);
+    if (filePath.has_parent_path()) {
+        std::error_code ec;
+        std::filesystem::create_directories(filePath.parent_path(), ec);
+    }
 
     std::ofstream out(path);
     if (!out.is_open()) {
@@ -103,13 +130,7 @@ bool SceneSerializer::Load(Scene& scene, const std::string& path)
         return false;
     }
 
-    scene.entities.clear();
-    scene.names.clear();
-    scene.transforms.clear();
-    scene.meshRenderers.clear();
-    scene.colliders.clear();
-    scene.physics.clear();
-    scene.orbits.clear();
+    scene.Clear();
 
     scene.ground     = root.value("ground", (Entity)0);
     scene.nextEntity = root.value("nextEntity", (Entity)0);
@@ -130,7 +151,11 @@ bool SceneSerializer::Load(Scene& scene, const std::string& path)
         if (je.contains("meshRenderer")) {
             MeshRendererComponent mr;
             std::string meshPath = je["meshRenderer"].value("meshPath", std::string(""));
-            if (!meshPath.empty())
+            if (meshPath == "__cube__")
+                mr.mesh = DefaultManager::GetCubeMesh();
+            else if (meshPath == "__sphere__")
+                mr.mesh = DefaultManager::GetSphereMesh();
+            else if (!meshPath.empty())
                 mr.mesh = AssetManager::Get().LoadMesh(meshPath);
 
             Material* mat = AssetManager::Get().CreateMaterial();
@@ -166,6 +191,19 @@ bool SceneSerializer::Load(Scene& scene, const std::string& path)
             o.speed  = je["orbit"]["speed"].get<float>();
             o.phase  = je["orbit"]["phase"].get<float>();
             scene.orbits[e] = o;
+        }
+
+        if (je.contains("light")) {
+            LightComponent l;
+            l.type        = static_cast<LightType>(je["light"].value("type", 0));
+            l.color       = JsonToVec3(je["light"]["color"]);
+            l.intensity   = je["light"].value("intensity", 4.0f);
+            l.range       = je["light"].value("range", 25.0f);
+            l.innerCutoff = je["light"].value("innerCutoff", 18.0f);
+            l.outerCutoff = je["light"].value("outerCutoff", 30.0f);
+            l.enabled     = je["light"].value("enabled", true);
+            l.showGizmo   = je["light"].value("showGizmo", true);
+            scene.lights[e] = l;
         }
     }
 

@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.16)
 
 cmake_policy(SET CMP0091 NEW)
@@ -14,134 +13,114 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# OpenGL
+# ── Third-party root ─────────────────────────────────────────────────────────
+set(THIRD_PARTY_DIR "${CMAKE_SOURCE_DIR}/third_party")
+
+# ── OpenGL ───────────────────────────────────────────────────────────────────
 find_package(OpenGL REQUIRED)
 
-# GLFW
+# ── GLFW (inside third_party/dev) ────────────────────────────────────────────
 find_path(GLFW_INCLUDE_DIR
     NAMES GLFW/glfw3.h
     PATHS
-        "${CMAKE_SOURCE_DIR}/dev"
-        "${CMAKE_SOURCE_DIR}/dev/include"
+        "${THIRD_PARTY_DIR}/dev"
+        "${THIRD_PARTY_DIR}/dev/include"
     NO_DEFAULT_PATH
 )
 
 find_library(GLFW_LIBRARY
     NAMES glfw3
-    PATHS "${CMAKE_SOURCE_DIR}/dev/lib-vc2026"
+    PATHS "${THIRD_PARTY_DIR}/dev/lib-vc2026"
     NO_DEFAULT_PATH
 )
 
 find_file(GLFW_DLL
     NAMES glfw3.dll
-    PATHS "${CMAKE_SOURCE_DIR}/dev/lib-vc2026"
+    PATHS "${THIRD_PARTY_DIR}/dev/lib-vc2026"
     NO_DEFAULT_PATH
 )
 
 if(NOT GLFW_INCLUDE_DIR OR NOT GLFW_LIBRARY OR NOT GLFW_DLL)
     message(FATAL_ERROR
-        "GLFW dependencies not found. Check dev/ and dev/lib-vc2026/"
+        "GLFW dependencies not found. Check third_party/dev/ and third_party/dev/lib-vc2026/"
     )
 endif()
 
 add_library(glfw SHARED IMPORTED GLOBAL)
-
 set_target_properties(glfw PROPERTIES
     IMPORTED_IMPLIB "${GLFW_LIBRARY}"
     IMPORTED_LOCATION "${GLFW_DLL}"
     INTERFACE_INCLUDE_DIRECTORIES "${GLFW_INCLUDE_DIR}"
 )
 
-# Engine source files
+# ── Engine Sources ───────────────────────────────────────────────────────────
 file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/engine/*.cpp"
 )
 
-# Exclude generated/build directories
-list(FILTER ENGINE_SOURCES EXCLUDE
-    REGEX "/(build|out|\\.vs|CMakeFiles)/"
+# ── Third-Party Sources ──────────────────────────────────────────────────────
+set(THIRD_PARTY_SOURCES
+    "${THIRD_PARTY_DIR}/glad/glad.c"
+    "${THIRD_PARTY_DIR}/stb/stb_image.cpp"
+    "${THIRD_PARTY_DIR}/imgui/imgui.cpp"
+    "${THIRD_PARTY_DIR}/imgui/imgui_draw.cpp"
+    "${THIRD_PARTY_DIR}/imgui/imgui_tables.cpp"
+    "${THIRD_PARTY_DIR}/imgui/imgui_widgets.cpp"
+    "${THIRD_PARTY_DIR}/imgui/backends/imgui_impl_glfw.cpp"
+    "${THIRD_PARTY_DIR}/imgui/backends/imgui_impl_opengl3.cpp"
+    "${THIRD_PARTY_DIR}/imguizmo/ImGuizmo.cpp"
 )
 
-# ImGui source files
-set(IMGUI_SOURCES
-    "${CMAKE_SOURCE_DIR}/imgui/imgui.cpp"
-    "${CMAKE_SOURCE_DIR}/imgui/imgui_draw.cpp"
-    "${CMAKE_SOURCE_DIR}/imgui/imgui_tables.cpp"
-    "${CMAKE_SOURCE_DIR}/imgui/imgui_widgets.cpp"
-    "${CMAKE_SOURCE_DIR}/imgui/backends/imgui_impl_glfw.cpp"
-    "${CMAKE_SOURCE_DIR}/imgui/backends/imgui_impl_opengl3.cpp"
-)
-
-# GLAD
-set(GLAD_SOURCE
-    "${CMAKE_SOURCE_DIR}/engine/core/glad.c"
-)
-
-# Executable
+# ── Executable ───────────────────────────────────────────────────────────────
 add_executable(Game
     ${ENGINE_SOURCES}
-    ${IMGUI_SOURCES}
-    ${GLAD_SOURCE}
+    ${THIRD_PARTY_SOURCES}
 )
 
-# Include directories
 target_include_directories(Game PRIVATE
+    # Engine modules
     "${CMAKE_SOURCE_DIR}/engine"
-    "${CMAKE_SOURCE_DIR}/engine/core"
-    "${CMAKE_SOURCE_DIR}/engine/assets"
-    "${CMAKE_SOURCE_DIR}/engine/assets/Manager"
-    "${CMAKE_SOURCE_DIR}/engine/assets/System"
+    "${CMAKE_SOURCE_DIR}/engine/Core"
     "${CMAKE_SOURCE_DIR}/engine/ECS"
-    "${CMAKE_SOURCE_DIR}/engine/ECS/Component"
-    "${CMAKE_SOURCE_DIR}/engine/feature"
-    
-    "${CMAKE_SOURCE_DIR}/engine/physics"
-    "${CMAKE_SOURCE_DIR}/engine/physics/Components"
+    "${CMAKE_SOURCE_DIR}/engine/ECS/Components"
+    "${CMAKE_SOURCE_DIR}/engine/Scene"
+    "${CMAKE_SOURCE_DIR}/engine/Assets"
+    "${CMAKE_SOURCE_DIR}/engine/Physics"
+    "${CMAKE_SOURCE_DIR}/engine/Renderer"
+    "${CMAKE_SOURCE_DIR}/engine/Renderer/OpenGL"
+    "${CMAKE_SOURCE_DIR}/engine/Editor"
+    "${CMAKE_SOURCE_DIR}/engine/Editor/Panels"
 
-     "${CMAKE_SOURCE_DIR}/engine/renderer"
-    "${CMAKE_SOURCE_DIR}/engine/renderer/Grid"
-    "${CMAKE_SOURCE_DIR}/engine/renderer/Mesh"
-    "${CMAKE_SOURCE_DIR}/engine/renderer/Objloader"
-    "${CMAKE_SOURCE_DIR}/engine/renderer/Opengl"
-    "${CMAKE_SOURCE_DIR}/engine/renderer/Opengl/renderer"
-    "${CMAKE_SOURCE_DIR}/engine/renderer/Opengl/resource"
-    "${CMAKE_SOURCE_DIR}/engine/renderer/Opengl"
-    "${CMAKE_SOURCE_DIR}/engine/renderer/Texture"
-    "${CMAKE_SOURCE_DIR}/engine/scene"
-    "${CMAKE_SOURCE_DIR}/engine/ui"
-    "${CMAKE_SOURCE_DIR}/engine/ui/panel"
-
-
-    "${CMAKE_SOURCE_DIR}/dev"
-    "${CMAKE_SOURCE_DIR}/dev/Glad"
-    "${CMAKE_SOURCE_DIR}/dev/glm"
+    # Third-party dependencies
+    "${THIRD_PARTY_DIR}/dev"
+    "${THIRD_PARTY_DIR}/dev/Glad"
+    "${THIRD_PARTY_DIR}/dev/glm"
+    "${THIRD_PARTY_DIR}/stb"
     "${GLFW_INCLUDE_DIR}"
-
-    "${CMAKE_SOURCE_DIR}/imgui"
-    "${CMAKE_SOURCE_DIR}/imgui/backends"
+    "${THIRD_PARTY_DIR}/imgui"
+    "${THIRD_PARTY_DIR}/imgui/backends"
+    "${THIRD_PARTY_DIR}/imguizmo"
+    "${THIRD_PARTY_DIR}/cgltf"
 )
 
-# Link libraries
 target_link_libraries(Game PRIVATE
     OpenGL::GL
     glfw
 )
 
-# Copy GLFW DLL beside executable
+# ── Post-build asset & runtime copies ────────────────────────────────────────
 add_custom_command(TARGET Game POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${GLFW_DLL}"
         "$<TARGET_FILE_DIR:Game>"
 )
 
-# Copy Resources beside executable
 add_custom_command(TARGET Game POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_SOURCE_DIR}/Resources"
         "$<TARGET_FILE_DIR:Game>/Resources"
 )
 
-# Visual Studio debugger working directory
 set_property(TARGET Game PROPERTY
     VS_DEBUGGER_WORKING_DIRECTORY "$<TARGET_FILE_DIR:Game>"
 )

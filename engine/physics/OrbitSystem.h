@@ -1,7 +1,10 @@
-#include <iostream>
-#include "scene.h"
+#pragma once
 
-class OrbitSystem {
+#include "Scene.h"
+#include <cmath>
+
+class OrbitSystem
+{
 public:
     void Update(Scene& scene, float totalTime)
     {
@@ -14,9 +17,9 @@ public:
             float angle = totalTime * orbit.speed + orbit.phase;
 
             glm::vec3 offset(
-                sin(angle) * orbit.radius,
+                std::sin(angle) * orbit.radius,
                 0.0f,
-                cos(angle) * orbit.radius
+                std::cos(angle) * orbit.radius
             );
 
             scene.transforms[entity].position = targetPos + offset;

@@ -1,5 +1,5 @@
 #include "PhysicsSystem.h"
-#include "scene.h"
+#include "Scene.h"
 
 void PhysicsSystem::Update(Scene& scene, float dt)
 {

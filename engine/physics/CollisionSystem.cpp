@@ -1,5 +1,5 @@
 #include "CollisionSystem.h"
-#include "scene.h"
+#include "Scene.h"
 #include <unordered_map>
 #include <algorithm>
 
